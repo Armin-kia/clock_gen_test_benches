@@ -1,0 +1,61 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: Armin Salimikia
+// 
+// Create Date: 03/03/2026 12:54:12 PM
+// Design Name: 
+// Module Name: tb_multiple_clock
+// Project Name: 
+// Target Devices: 
+// Tool Versions: 
+// Description: 
+// 
+// Dependencies: 
+// 
+// Revision:
+// Revision 0.01 - File Created
+// Additional Comments:
+// 
+//////////////////////////////////////////////////////////////////////////////////
+
+
+module tb_multiple_clock(
+    );
+ real frequency, duty_cycle = 0.1,ton, toff, phase_offset = 3;
+ reg clk = 0, clk_1 = 0;
+ ///////////// calculation of parameters
+ task calculate (input real frequency, input real duty_cycle, output real ton, toff );   
+ real period = (1/frequency)*1_000_000_000;
+ ton  = (period)* duty_cycle  ;
+ toff = period - ton ;
+ endtask
+ 
+ ///////////// generation using task
+ 
+ task clock_gen (input real ton, toff, phase_offset );
+  @ (posedge clk); /// this makes phase offset starts with main clock edge
+ # phase_offset ;
+ forever begin
+ clk_1 = ~clk_1;
+ #ton;
+ clk_1 = ~clk_1;
+ #toff;
+ end
+ endtask
+ /////// main clk
+   always #5 clk = ~clk; //100 MHz
+ ///////////////// main 
+ initial begin
+
+ calculate (50_000_000 ,duty_cycle , ton, toff );   
+ clock_gen(ton, toff, phase_offset);
+ end
+ 
+ /////////////// stop 
+ 
+   initial begin
+    #200;
+    $finish();
+  end
+endmodule
